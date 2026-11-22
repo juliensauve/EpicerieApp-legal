@@ -5,14 +5,18 @@
   À déposer dans le dépôt public CartlyGroup/legal, à côté de courriel-confirme.html et de
   logo-cartly.png. Elle est servie à https://cartlygroup.github.io/legal/ouvrir.html
 
-  POURQUOI ELLE EXISTE. Un bouton qui pointe droit sur `cartly://` marche depuis un téléphone et
-  casse depuis un ordinateur — le navigateur ne connaît pas ce schéma et affiche une erreur. Comme
-  un courriel promotionnel se lit souvent au bureau, la moitié des clics tomberaient à plat, et ce,
-  dans CHAQUE envoi.
+  POURQUOI ELLE EXISTE. Un bouton ne peut pas pointer droit sur l'app : `cartly://` marche depuis
+  un téléphone qui l'a DÉJÀ, et casse partout ailleurs. Cette page absorbe la différence, et comme
+  les courriels pointent vers ELLE et non vers une destination finale, la corriger corrige aussi
+  les courriels déjà partis.
 
-  La fiche App Store ferait mieux l'affaire, mais elle n'existera qu'à la sortie publique. En
-  attendant, cette page tient le rôle : elle ouvre l'app sur mobile et explique sur ordinateur.
-  Le jour où l'app est publiée, il suffira de faire pointer LIEN_APP_STORE ici.
+  ELLE MÈNE MAINTENANT À LA FICHE APP STORE (22 novembre 2026). Elle a tenu le rôle de porte
+  d'entrée tant que l'app n'était pas publiée, en ouvrant `cartly://`. Le jour du lancement, ce
+  choix s'est retourné : les 27 personnes de la liste d'attente ont reçu un bouton qui tentait
+  d'ouvrir une application qu'elles n'avaient pas, et il ne se passait rien.
+
+  La fiche App Store, elle, sert les deux publics sans qu'on ait à les distinguer : « Obtenir »
+  pour qui ne l'a pas, « Ouvrir » pour qui l'a déjà.
 
   Aucun jeton ne transite par cette page — contrairement à courriel-confirme.html, elle ne porte
   aucune session. C'est une simple porte.
@@ -63,7 +67,12 @@
     <img class="logo" src="logo-cartly.png" alt="Cartly">
     <h1 id="titre">On ouvre Cartly…</h1>
     <p id="message"></p>
-    <a class="bouton" id="ouvrir" href="cartly://" hidden>Ouvrir Cartly</a>
+    <!-- LA FICHE APP STORE, ET NON `cartly://`. Le schéma de l'app n'ouvre quelque chose que chez
+         qui l'a DÉJÀ installée — c'est-à-dire exactement l'inverse des gens à qui on écrit. La
+         fiche, elle, sert les deux : « Obtenir » pour qui ne l'a pas, « Ouvrir » pour qui l'a.
+         Le `href` est écrit en dur ici, et pas seulement posé par le script : un courriel lu dans
+         un client qui bloque JavaScript doit quand même avoir un bouton qui mène quelque part. -->
+    <a class="bouton" id="ouvrir" href="https://apps.apple.com/ca/app/cartly-compare-groceries/id6793694713" hidden>Télécharger Cartly</a>
     <p class="note" id="note" hidden></p>
     <p class="pied">
       <strong>Cartly</strong>
@@ -78,18 +87,34 @@
   var bouton = document.getElementById('ouvrir');
   var note = document.getElementById('note');
 
-  var surMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  var APP_STORE = 'https://apps.apple.com/ca/app/cartly-compare-groceries/id6793694713';
+  // On sépare iOS d'Android : l'app n'est publiée que sur l'App Store, et envoyer quelqu'un
+  // d'Android vers une fiche qu'il ne peut pas installer serait pire que de le lui dire.
+  var surIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  var surAndroid = /Android/i.test(navigator.userAgent);
+  var surMobile = surIOS || surAndroid;
 
-  if (surMobile) {
+  if (surIOS) {
+    titre.textContent = 'On ouvre l’App Store…';
     message.textContent = 'Tes rabais de la semaine t’attendent.';
     bouton.hidden = false;
     note.textContent = 'Rien ne se passe ? Touche le bouton.';
     note.hidden = false;
     // Un court délai : une redirection instantanée donne l'impression que le lien a raté.
-    setTimeout(function () { window.location.href = 'cartly://'; }, 700);
+    setTimeout(function () { window.location.href = APP_STORE; }, 700);
+  } else if (surAndroid) {
+    // LE DIRE PLUTÔT QUE DE LAISSER CHERCHER. Un bouton qui mène à une fiche iPhone depuis un
+    // Android se lit comme une panne ; une phrase, non.
+    titre.textContent = 'Cartly est sur iPhone';
+    message.textContent = 'L’application n’existe que sur l’App Store pour le moment. Elle arrivera sur Android, et ton inscription reste valide.';
   } else {
+    // SUR ORDINATEUR ON MONTRE LE BOUTON AUSSI, sans rediriger. La fiche App Store s'ouvre très
+    // bien dans un navigateur de bureau, et un courriel promotionnel se lit souvent au travail :
+    // laisser quelqu'un devant une phrase sans rien à cliquer, c'est perdre le clic.
     titre.textContent = 'Cartly vit sur ton téléphone';
-    message.textContent = 'Ouvre l’application depuis ton téléphone pour voir les rabais de la semaine près de chez toi.';
+    message.textContent = 'Ouvre ce lien depuis ton iPhone pour installer l’application, ou vois la fiche ici.';
+    bouton.textContent = 'Voir Cartly sur l’App Store';
+    bouton.hidden = false;
   }
 })();
 </script>
